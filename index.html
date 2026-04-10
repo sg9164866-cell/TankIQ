@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TankIQ - Smart Water Tank Monitoring</title>
+
+  <style>
+    /* ===== GLOBAL & ANIMATIONS ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: white;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    section {
+      padding: 80px 20px;
+      text-align: center;
+    }
+
+    h1, h2, h3 {
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 3rem;
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: 2.5rem;
+      margin-bottom: 50px;
+      line-height: 1.2;
+    }
+
+    h3 {
+      font-size: 1.3rem;
+    }
+
+    p {
+      color: #555;
+      font-size: 1rem;
+    }
+
+    /* ===== FADE-IN ANIMATION ===== */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.8s ease-out forwards;
+      opacity: 0;
+    }
+
+    @keyframes countUp {
+      from { counter-reset: num var(--start, 0); }
+      to { counter-reset: num var(--end, 0); }
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      background: linear-gradient(135deg, #0077ff, #00c6ff);
+      color: white;
+      padding: 100px 20px;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.95);
+      max-width: 600px;
+      margin: auto;
+    }
+
+    /* ===== GAUGE CARD (ANIMATED) ===== */
+    .gauge-container {
+      margin-top: 50px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 30px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .gauge-value {
+      font-size: 4rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .gauge-label {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* ===== PROBLEM ===== */
+    .problem-section {
+      background: #f5f5f5;
+      padding: 80px 20px;
+    }
+
+    .problem-cards {
+      display: flex;
+      gap: 30px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: white;
+      padding: 35px 30px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 300px;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      border: 2px solid transparent;
+    }
+
+    .card:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border-color: #0077ff;
+    }
+
+    .icon {
+      font-size: 45px;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+
+    .card h3 {
+      color: #222;
+      margin-bottom: 12px;
+    }
+
+    /* ===== HOW IT WORKS ===== */
+    .how-section {
+      background: white;
+      padding: 80px 20px;
+    }
+
+    .steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .step {
+      max-width: 280px;
+      padding: 20px;
+      transition: all 0.3s ease;
+      border-radius: 12px;
+    }
+
+    .step:hover {
+      background: #f9f9f9;
+      transform: translateY(-5px);
+    }
+
+    .circle {
+      font-size: 45px;
+      margin-bottom: 15px;
+      display: inline-block;
+    }
+
+    .arrow {
+      font-size: 30px;
+      color: #0077ff;
+      font-weight: bold;
+    }
+
+    /* ===== FEATURES ===== */
+    .features-section {
+      background: #eaf6ff;
+      padding: 80px 20px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .feature-card {
+      background: white;
+      padding: 35px 30px;
+      border-radius: 14px;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+      border: 2px solid transparent;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border-color: #00c6ff;
+    }
+
+    .feature-card h3 {
+      color: #222;
+    }
+
+    /* ===== CTA SECTION ===== */
+    .cta-section {
+      background: linear-gradient(135deg, #0077ff 0%, #0095ff 50%, #00c6ff 100%);
+      color: white;
+      padding: 100px 20px;
+    }
+
+    .cta-section h2 {
+      font-size: 2.8rem;
+      margin-bottom: 25px;
+      color: white;
+    }
+
+    .cta-section p {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.95);
+      max-width: 600px;
+      margin: auto;
+      margin-bottom: 40px;
+    }
+
+    .cta-button {
+      background: white;
+      color: #0077ff;
+      padding: 18px 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-block;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .cta-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+      background: #f0f0f0;
+    }
+
+    /* ===== BACK TO TOP BUTTON ===== */
+    .back-to-top {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #0077ff, #00c6ff);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      z-index: 999;
+    }
+
+    .back-to-top.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .back-to-top:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #111;
+      color: #aaa;
+      padding: 60px 20px 30px;
+    }
+
+    .footer-content {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+      max-width: 1200px;
+      margin: auto;
+      margin-bottom: 40px;
+    }
+
+    .footer-column {
+      text-align: left;
+    }
+
+    .footer-column h4 {
+      color: white;
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .footer-column.logo h4 {
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-column.logo p {
+      color: #888;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    .footer-column ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .footer-column ul li {
+      margin-bottom: 12px;
+    }
+
+    .footer-column ul li a {
+      color: #aaa;
+      text-decoration: none;
+      transition: color 0.3s ease;
+      font-size: 0.95rem;
+    }
+
+    .footer-column ul li a:hover {
+      color: #0077ff;
+    }
+
+    .footer-column p {
+      color: #aaa;
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+
+    .footer-column a {
+      color: #aaa;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .footer-column a:hover {
+      color: #0077ff;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid #333;
+      padding-top: 30px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #888;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2rem;
+      }
+
+      h2 {
+        font-size: 1.8rem;
+        margin-bottom: 35px;
+      }
+
+      h3 {
+        font-size: 1.1rem;
+      }
+
+      section {
+        padding: 60px 20px;
+      }
+
+      .hero {
+        padding: 80px 20px;
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .hero p {
+        font-size: 1rem;
+      }
+
+      .gauge-container {
+        padding: 20px;
+      }
+
+      .gauge-value {
+        font-size: 3rem;
+      }
+
+      .problem-cards {
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .card {
+        padding: 25px;
+        max-width: none;
+      }
+
+      .steps {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .arrow {
+        display: none;
+      }
+
+      .step {
+        max-width: none;
+        padding: 15px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .feature-card {
+        padding: 25px;
+      }
+
+      .cta-section {
+        padding: 60px 20px;
+      }
+
+      .cta-section h2 {
+        font-size: 1.8rem;
+      }
+
+      .cta-section p {
+        font-size: 0.95rem;
+      }
+
+      .cta-button {
+        padding: 15px 40px;
+        font-size: 1rem;
+      }
+
+      .back-to-top {
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+        bottom: 20px;
+        right: 20px;
+      }
+
+      .footer-content {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+      }
+
+      .footer-column {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 375px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      h2 {
+        font-size: 1.5rem;
+        margin-bottom: 25px;
+      }
+
+      h3 {
+        font-size: 1rem;
+      }
+
+      p {
+        font-size: 0.9rem;
+      }
+
+      section {
+        padding: 50px 15px;
+      }
+
+      .hero {
+        padding: 60px 15px;
+      }
+
+      .hero h1 {
+        font-size: 1.5rem;
+      }
+
+      .gauge-value {
+        font-size: 2.5rem;
+      }
+
+      .icon {
+        font-size: 35px;
+      }
+
+      .circle {
+        font-size: 35px;
+      }
+
+      .cta-button {
+        padding: 12px 30px;
+        font-size: 0.95rem;
+      }
+
+      .footer-content {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="fade-in">TankIQ</h1>
+      <p class="fade-in">Smart Water Tank Monitoring for Communities</p>
+      
+      <div class="gauge-container fade-in">
+        <div class="gauge-value" id="gaugeValue">0%</div>
+        <div class="gauge-label">Current Tank Level</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM SECTION -->
+  <section class="problem-section">
+    <div class="container">
+      <h2 class="fade-in">Sound Familiar?</h2>
+
+      <div class="problem-cards">
+        
+        <div class="card fade-in">
+          <div class="icon">🚿</div>
+          <h3>Taps Run Dry Without Warning</h3>
+          <p>You only find out the tank is empty when there's no water.</p>
+        </div>
+
+        <div class="card fade-in">
+          <div class="icon">📋</div>
+          <h3>No System for the Watchman</h3>
+          <p>The caretaker has no easy way to log or report levels.</p>
+        </div>
+
+        <div class="card fade-in">
+          <div class="icon">📵</div>
+          <h3>Residents Are Left in the Dark</h3>
+          <p>Nobody knows consumption trends or when a shortage is coming.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section">
+    <div class="container">
+      <h2 class="fade-in">How TankIQ Works</h2>
+
+      <div class="steps">
+        
+        <div class="step fade-in">
+          <div class="circle">🔢</div>
+          <h3>Logger Enters the Level</h3>
+          <p>The watchman enters today's tank level as a percentage.</p>
+        </div>
+
+        <div class="arrow">➜</div>
+
+        <div class="step fade-in">
+          <div class="circle">📊</div>
+          <h3>Residents See the Trend</h3>
+          <p>Everyone views dashboard and charts for 7, 14, or 30 days.</p>
+        </div>
+
+        <div class="arrow">➜</div>
+
+        <div class="step fade-in">
+          <div class="circle">📧</div>
+          <h3>Auto Alert When Low</h3>
+          <p>Residents get email alerts when water level drops.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section">
+    <div class="container">
+      <h2 class="fade-in">Everything Your Community Needs</h2>
+
+      <div class="features-grid">
+
+        <div class="feature-card fade-in">
+          <div class="icon">📈</div>
+          <h3>Trend Charts</h3>
+          <p>View water consumption over 7, 14, or 30 days</p>
+        </div>
+
+        <div class="feature-card fade-in">
+          <div class="icon">🚨</div>
+          <h3>Auto Email Alerts</h3>
+          <p>Get notified before the tank runs dry</p>
+        </div>
+
+        <div class="feature-card fade-in">
+          <div class="icon">👥</div>
+          <h3>Role-Based Access</h3>
+          <p>Admin, Logger, and Resident roles</p>
+        </div>
+
+        <div class="feature-card fade-in">
+          <div class="icon">📱</div>
+          <h3>Mobile Friendly</h3>
+          <p>Works on any phone browser</p>
+        </div>
+
+        <div class="feature-card fade-in">
+          <div class="icon">🔒</div>
+          <h3>Secure Login</h3>
+          <p>JWT-based authentication for all users</p>
+        </div>
+
+        <div class="feature-card fade-in">
+          <div class="icon">🗂️</div>
+          <h3>Full Log History</h3>
+          <p>Admin can view and delete past entries</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA SECTION -->
+  <section class="cta-section">
+    <div class="container">
+      <h2 class="fade-in">Ready to Never Run Out of Water Again?</h2>
+      <p class="fade-in">Set up TankIQ for your community in minutes. No complicated installation. No extra hardware.</p>
+      <button class="cta-button fade-in" onclick="alert('Getting TankIQ for your community!')">Get TankIQ for Your Community</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+      
+      <!-- Column 1: Logo & Tagline -->
+      <div class="footer-column logo">
+        <h4>💧 TankIQ</h4>
+        <p>Smart water management for every community.</p>
+      </div>
+
+      <!-- Column 2: Links -->
+      <div class="footer-column">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How It Works</a></li>
+          <li><a href="#roles">Roles</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Built With -->
+      <div class="footer-column">
+        <h4>Built With</h4>
+        <ul>
+          <li><a href="#">React</a></li>
+          <li><a href="#">FastAPI</a></li>
+          <li><a href="#">SQLite</a></li>
+          <li><a href="#">AWS EC2</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 4: Contact -->
+      <div class="footer-column">
+        <h4>Contact</h4>
+        <p><a href="mailto:tankiq@gmail.com">tankiq@gmail.com</a></p>
+        <p>Made in India 🇮🇳</p>
+      </div>
+
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="footer-bottom">
+      © 2025 TankIQ. Built as a semester project.
+    </div>
+  </footer>
+
+  <!-- BACK TO TOP BUTTON -->
+  <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">↑</button>
+
+  <script>
+    /* ===== SMOOTH SCROLL SETUP ===== */
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href !== '#' && document.querySelector(href)) {
+          e.preventDefault();
+          document.querySelector(href).scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    /* ===== INTERSECTION OBSERVER FOR FADE-IN ===== */
+    const fadeInElements = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = 'fadeInUp 0.8s ease-out forwards';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    fadeInElements.forEach(el => observer.observe(el));
+
+    /* ===== GAUGE ANIMATION ===== */
+    function animateGauge() {
+      const gaugeValue = document.getElementById('gaugeValue');
+      let currentValue = 0;
+      const targetValue = 62;
+      const duration = 2000; // 2 seconds
+      const increment = targetValue / (duration / 50);
+
+      const timer = setInterval(() => {
+        currentValue += increment;
+        if (currentValue >= targetValue) {
+          currentValue = targetValue;
+          clearInterval(timer);
+        }
+        gaugeValue.textContent = Math.round(currentValue) + '%';
+      }, 50);
+    }
+
+    // Start gauge animation when page loads
+    window.addEventListener('load', animateGauge);
+
+    /* ===== BACK TO TOP BUTTON ===== */
+    const backToTopButton = document.getElementById('backToTop');
+    
+    window.addEventListener('scroll', () => {
+      if (window.pageYOffset > 200) {
+        backToTopButton.classList.add('show');
+      } else {
+        backToTopButton.classList.remove('show');
+      }
+    });
+  </script>
+
+</body>
+</html>
